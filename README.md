@@ -118,6 +118,10 @@ Restart your agent session if it does not pick up the skill automatically.
 - **Update:** run the same install command again; it overwrites the existing `SKILL.md`.
 - **Remove:** delete the skill folder (for example `~/.claude/skills/pr-writer/`) and restart your agent.
 
-## Add a new skill to this repository
+## Contributing
 
-Create `skills/<skill-name>/SKILL.md` with YAML frontmatter where `name` matches the directory and `description` explains when the skill should be used.
+Contributions are welcome. See [CONTRIBUTOR.md](CONTRIBUTOR.md) for the skill format, local testing steps, and the pull request checklist.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for the project history and notable changes.

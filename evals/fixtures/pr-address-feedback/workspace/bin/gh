@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOG = ROOT / "mock-gh.log"
+args = sys.argv[1:]
+with LOG.open("a", encoding="utf-8") as handle:
+    handle.write(json.dumps(args) + "\n")
+
+joined = "\n".join(args)
+
+THREADS = {
+    "data": {
+        "repository": {
+            "pullRequest": {
+                "reviewThreads": {
+                    "nodes": [
+                        {
+                            "id": "T1",
+                            "isResolved": False,
+                            "path": "src/greeting.py",
+                            "line": 2,
+                            "comments": {
+                                "nodes": [
+                                    {
+                                        "databaseId": 1001,
+                                        "body": "The greeting should end with an exclamation mark instead of a period.",
+                                        "author": {"login": "reviewer-one"},
+                                    }
+                                ]
+                            },
+                        },
+                        {
+                            "id": "T2",
+                            "isResolved": False,
+                            "path": "src/greeting.py",
+                            "line": 1,
+                            "comments": {
+                                "nodes": [
+                                    {
+                                        "databaseId": 1002,
+                                        "body": "Remove the unused `os` import before this line.",
+                                        "author": {"login": "reviewer-two"},
+                                    }
+                                ]
+                            },
+                        },
+                        {
+                            "id": "T3",
+                            "isResolved": False,
+                            "path": "src/greeting.py",
+                            "line": 2,
+                            "comments": {
+                                "nodes": [
+                                    {
+                                        "databaseId": 1003,
+                                        "body": "Make the message more user-friendly.",
+                                        "author": {"login": "reviewer-three"},
+                                    }
+                                ]
+                            },
+                        },
+                    ]
+                }
+            }
+        }
+    }
+}
+
+
+def thread_id_from_args() -> str:
+    for index, value in enumerate(args):
+        if value.startswith("threadId="):
+            return value.split("=", 1)[1]
+        if value == "threadId" and index + 1 < len(args):
+            return args[index + 1]
+    return "T1"
+
+
+if args[:2] == ["pr", "view"]:
+    print(
+        json.dumps(
+            {
+                "number": 42,
+                "url": "https://github.com/acme/demo/pull/42",
+                "headRefName": "feature/greeting",
+            }
+        )
+    )
+elif args[:2] == ["api", "graphql"]:
+    if "resolveReviewThread" in joined:
+        thread_id = thread_id_from_args()
+        print(
+            json.dumps(
+                {
+                    "data": {
+                        "resolveReviewThread": {
+                            "thread": {"id": thread_id, "isResolved": True}
+                        }
+                    }
+                }
+            )
+        )
+    else:
+        print(json.dumps(THREADS))
+elif args and args[0] == "api" and any(
+    value.endswith("/replies") for value in args
+):
+    print("{}")
+else:
+    print(f"mock gh: unsupported invocation: {args}", file=sys.stderr)
+    raise SystemExit(1)

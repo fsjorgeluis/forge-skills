@@ -34,9 +34,21 @@ description: One clear sentence explaining what the skill does and when an agent
 Requirements:
 
 - `name` must be lowercase, use hyphens for word separation, and exactly match the folder name.
-- `description` must state both what the skill does and when it should be triggered.
+- `description` must state both what the skill does and when it should be triggered, using a clear trigger phrase such as `Use when ...`.
 - The body should define a clear goal, workflow or decision rules, expected output format, and scope boundaries to avoid unnecessary work or looping.
 - The skill must work without extra files or external dependencies.
+
+## Validate locally
+
+Run the repository validator, unit tests, and eval definition checks:
+
+```bash
+python3 scripts/validate_skills.py
+python3 scripts/run_skill_evals.py --validate-only
+python3 -m unittest discover -s tests -v
+```
+
+The validator checks folder/name matching, description trigger phrases, self-contained single-file layout, placeholders, local links, code fences, machine paths, secrets, and README/CHANGELOG references.
 
 ## Test locally
 
@@ -49,32 +61,21 @@ Requirements:
 
    For OpenCode (global), use `~/.config/opencode/skills/my-skill/SKILL.md`. Project-local locations are listed in `README.md`.
 
-2. Validate the frontmatter and folder name:
+2. Restart or reload your agent session.
+3. Run at least one realistic prompt that should trigger the skill and verify that it follows the expected workflow, output format, and scope boundaries. When adding a skill or changing its behavior, add or update a functional eval case under `evals/cases/` and run it:
 
    ```bash
-   python3 - <<'PY'
-   import pathlib, re
-
-   skill = pathlib.Path("skills/my-skill/SKILL.md")
-   text = skill.read_text()
-   match = re.match(r"^---\n(.*?)\n---\n", text, re.S)
-   assert match, "missing YAML frontmatter"
-   frontmatter = match.group(1)
-   name = skill.parent.name
-   assert re.search(rf"^name:\s*{re.escape(name)}\s*$", frontmatter, re.M), "name must match folder"
-   assert re.search(r"^description:\s*\S+", frontmatter, re.M), "description is required"
-   print(f"OK: {skill} frontmatter is valid")
-   PY
+   python3 scripts/run_skill_evals.py --skill my-skill
    ```
 
-3. Restart or reload your agent session.
-4. Run at least one realistic prompt that should trigger the skill and verify that it follows the expected workflow, output format, and scope boundaries.
+   See [`evals/README.md`](evals/README.md) for fixtures, mocked tools, and agent command configuration.
 
 ## Pull request checklist
 
 - [ ] The skill is at `skills/<skill-name>/SKILL.md` and its `name` matches the folder.
 - [ ] The skill is self-contained and works via single-file installation.
-- [ ] Local frontmatter validation and a realistic skill run were performed.
+- [ ] `python3 scripts/validate_skills.py` and the unit tests pass.
+- [ ] Local validation and a realistic skill run (or eval case) were performed.
 - [ ] `README.md` and `CHANGELOG.md` are updated when needed.
 - [ ] The PR description explains what changed, why, and which checks were actually run.
 

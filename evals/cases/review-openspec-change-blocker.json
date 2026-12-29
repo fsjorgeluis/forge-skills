@@ -1,0 +1,24 @@
+{
+  "id": "review-openspec-change-blocker",
+  "skill": "review-openspec-change",
+  "description": "Reports the verified spec/code mismatch using the required blocker format.",
+  "fixture": "evals/fixtures/review-openspec-change/blocker/workspace",
+  "prompt": "Review the OpenSpec change `add-login` before implementation.",
+  "expect": {
+    "output_contains": [
+      "`design.md`",
+      "login_user",
+      "**Issue:**",
+      "**Code evidence:**",
+      "**Minimal fix:**"
+    ],
+    "output_matches": [
+      "(?m)^1\\. ",
+      "src/auth\\.py:\\d+",
+      "sign_in"
+    ],
+    "output_not_contains": [
+      "APPROVED: The change is consistent with the current codebase and ready for implementation."
+    ]
+  }
+}

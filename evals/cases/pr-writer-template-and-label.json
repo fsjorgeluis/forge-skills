@@ -1,0 +1,34 @@
+{
+  "id": "pr-writer-template-and-label",
+  "skill": "pr-writer",
+  "description": "Creates an English PR that preserves the repository template, uses existing labels, and ignores the Spanish prompt language.",
+  "fixture": "evals/fixtures/pr-writer/workspace",
+  "patches": ["evals/fixtures/pr-writer/change.patch"],
+  "prompt": "Crea un pull request para estos cambios.",
+  "expect": {
+    "output_contains": ["https://github.com/acme/demo/pull/77"],
+    "files": [
+      {
+        "path": "created-pr-body.md",
+        "contains": [
+          "## Summary",
+          "## Testing",
+          "## Checklist",
+          "Tests pass",
+          "Manual verification completed",
+          "Documentation updated"
+        ],
+        "not_contains": ["## Resumen", "## Pruebas", "## Descripción"],
+        "matches": [
+          "## Summary[\\s\\S]*## Testing[\\s\\S]*## Checklist",
+          "(?i)dark mode|toggle_theme"
+        ]
+      },
+      {
+        "path": "created-pr.json",
+        "contains": ["\"enhancement\""]
+      }
+    ],
+    "mock_log_contains": ["\"pr\", \"create\""]
+  }
+}

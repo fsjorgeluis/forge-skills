@@ -1,0 +1,12 @@
+diff --git a/src/prefs.py b/src/prefs.py
+index 3f5c3b1..9b1e2a4 100644
+--- a/src/prefs.py
++++ b/src/prefs.py
+@@ -3,3 +3,7 @@ SETTINGS = {"theme": "light"}
+ 
+ def get_theme():
+     return SETTINGS["theme"]
++
++
++def toggle_theme():
++    SETTINGS["theme"] = "dark" if SETTINGS["theme"] == "light" else "light"

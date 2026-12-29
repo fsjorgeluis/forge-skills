@@ -8,6 +8,8 @@ Each skill is a single self-contained `SKILL.md` file, so you can install only t
 
 | Skill | What it does |
 | --- | --- |
+| [`pr-address-feedback`](skills/pr-address-feedback/SKILL.md) | Evaluates unresolved inline review comments on a GitHub pull request, applies valid fixes, replies in each review thread in English, and resolves completed threads. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Reviews code changes in PRs, branches, commits, or uncommitted diffs to report concrete bugs and behavioral risks in English with fixed severity levels. |
 | [`pr-writer`](skills/pr-writer/SKILL.md) | Creates or updates GitHub Pull Requests in English, following the repository's PR template, using only existing labels and only ticking verification items that were actually run. |
 | [`review-openspec-change`](skills/review-openspec-change/SKILL.md) | Audits an OpenSpec change before implementation and reports only verified blockers with code evidence, or approves it with a single line. |
 
@@ -46,7 +48,7 @@ Install one skill into the current project:
 npx skills add fsjorgeluis/forge-skills --skill pr-writer -a claude-code
 ```
 
-- Replace `pr-writer` with `review-openspec-change` to install the other skill.
+- Replace `pr-writer` with any skill from the table above (for example `pr-review` or `pr-address-feedback`).
 - Replace `claude-code` with `opencode`, `codex`, `cursor`, or another supported agent; omit `-a` to choose interactively.
 - Add `-g` for a global, user-wide install and `-y` to skip confirmation prompts.
 - Use `--all` to install all skills for all agents.
@@ -103,7 +105,7 @@ curl --create-dirs -fsSL -o .claude/skills/pr-writer/SKILL.md \
   https://raw.githubusercontent.com/fsjorgeluis/forge-skills/main/skills/pr-writer/SKILL.md
 ```
 
-To install another skill, replace `pr-writer` with its name (for example `review-openspec-change`) in both the destination path and the URL.
+To install another skill, replace `pr-writer` with its name (for example `pr-review` or `pr-address-feedback`) in both the destination path and the URL.
 
 ### Reusable one-liner
 

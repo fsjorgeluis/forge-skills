@@ -30,7 +30,46 @@ Pick the location for your agent and whether you want the skill available global
 
 The folder name **must** match the skill `name` in the file (`pr-writer`, `review-openspec-change`, etc.).
 
-## Install a single skill
+## Install with the `skills` CLI (recommended)
+
+If you use the [`skills`](https://github.com/vercel-labs/skills) CLI (Node.js 22.20+), you can install skills directly into your project without cloning this repository.
+
+Preview the available skills:
+
+```bash
+npx skills add fsjorgeluis/forge-skills --list
+```
+
+Install one skill into the current project:
+
+```bash
+npx skills add fsjorgeluis/forge-skills --skill pr-writer -a claude-code
+```
+
+- Replace `pr-writer` with `review-openspec-change` to install the other skill.
+- Replace `claude-code` with `opencode`, `codex`, `cursor`, or another supported agent; omit `-a` to choose interactively.
+- Add `-g` for a global, user-wide install and `-y` to skip confirmation prompts.
+- Use `--all` to install all skills for all agents.
+
+Run a skill without installing it:
+
+```bash
+npx skills use fsjorgeluis/forge-skills@pr-writer -a claude-code
+```
+
+Manage installed skills:
+
+```bash
+npx skills list
+npx skills update
+npx skills remove pr-writer
+```
+
+Project installs are tracked in `skills-lock.json` so you can restore or update them later.
+
+## Install a single skill without the CLI
+
+If you prefer not to use the `skills` CLI, download only the `SKILL.md` file you need with `curl`.
 
 ### OpenCode (global)
 

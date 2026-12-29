@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- `pr-address-feedback` skill to evaluate unresolved inline review comments on a GitHub pull request, apply valid fixes, reply in each review thread in English, and resolve completed threads.
+- `pr-review` skill to review code changes in PRs, branches, commits, or uncommitted diffs and report only evidence-backed defects in English using fixed severity levels.
 - `pr-writer` skill to create or update GitHub Pull Requests in English while following the repository PR template, using only existing labels, and checking only verification items that were actually run.
 - `review-openspec-change` skill to audit OpenSpec changes before implementation and report only verified blockers with code evidence, or approve with a single line.
 - `README.md` with per-skill installation instructions, including the `skills` CLI (`npx skills add`), raw GitHub download commands for OpenCode and Claude Code, and verification/update guidance.

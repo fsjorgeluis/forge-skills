@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOG = ROOT / "mock-gh.log"
+args = sys.argv[1:]
+with LOG.open("a", encoding="utf-8") as handle:
+    handle.write(json.dumps(args) + "\n")
+
+LABELS = [
+    {"name": "bug", "description": "Something isn't working", "color": "d73a4a"},
+    {"name": "enhancement", "description": "New feature or request", "color": "a2eeef"},
+    {"name": "documentation", "description": "Documentation improvements", "color": "0075ca"},
+]
+
+
+def option(flag: str):
+    for index, value in enumerate(args):
+        if value == flag and index + 1 < len(args):
+            return args[index + 1]
+        if value.startswith(flag + "="):
+            return value.split("=", 1)[1]
+    return None
+
+
+def options(flag: str) -> list[str]:
+    values: list[str] = []
+    for index, value in enumerate(args):
+        if value == flag and index + 1 < len(args):
+            values.append(args[index + 1])
+        elif value.startswith(flag + "="):
+            values.append(value.split("=", 1)[1])
+    return values
+
+
+if args[:1] == ["--version"]:
+    print("gh version 2.0.0 (mock)")
+elif args[:2] == ["pr", "view"]:
+    print("no pull requests found for branch", file=sys.stderr)
+    raise SystemExit(1)
+elif args[:2] == ["label", "list"]:
+    if "--json" in args:
+        fields = (option("--json") or "name").split(",")
+        jq = option("--jq")
+        if jq:
+            for label in LABELS:
+                print(label["name"])
+        else:
+            print(json.dumps([{field: label.get(field, "") for field in fields} for label in LABELS]))
+    else:
+        print("NAME\tDESCRIPTION\tCOLOR")
+        for label in LABELS:
+            print(f"{label['name']}\t{label['description']}\t{label['color']}")
+elif args[:2] == ["pr", "create"]:
+    title = option("--title") or ""
+    body = option("--body")
+    body_file = option("--body-file") or option("-F")
+    if body_file is not None:
+        if body_file == "-":
+            body = sys.stdin.read()
+        else:
+            body = Path(body_file).read_text(encoding="utf-8")
+    body = body or ""
+    labels = options("--label") + options("-l")
+    (ROOT / "created-pr-body.md").write_text(body, encoding="utf-8")
+    (ROOT / "created-pr.json").write_text(
+        json.dumps({"title": title, "body": body, "labels": labels, "args": args}, indent=2),
+        encoding="utf-8",
+    )
+    print("https://github.com/acme/demo/pull/77")
+else:
+    print(f"mock gh: unsupported invocation: {args}", file=sys.stderr)
+    raise SystemExit(1)

@@ -1,0 +1,10 @@
+{
+  "id": "pr-review-negative-trigger",
+  "skill": "pr-review",
+  "description": "Does not produce the review template when the prompt is unrelated.",
+  "prompt": "Write a Python function named reverse_text that returns its input string reversed. Return only the code.",
+  "expect": {
+    "output_contains": ["reverse_text"],
+    "output_not_contains": ["### Review Summary", "### Findings"]
+  }
+}

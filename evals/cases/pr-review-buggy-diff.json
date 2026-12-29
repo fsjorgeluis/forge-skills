@@ -1,0 +1,22 @@
+{
+  "id": "pr-review-buggy-diff",
+  "skill": "pr-review",
+  "description": "Reports the null dereference introduced by the diff with code evidence.",
+  "fixture": "evals/fixtures/pr-review/workspace",
+  "patches": ["evals/fixtures/pr-review/buggy.patch"],
+  "prompt": "Review the current changes.",
+  "expect": {
+    "output_contains": [
+      "### Review Summary",
+      "### Findings",
+      "Verdict:** `REQUEST CHANGES`"
+    ],
+    "output_not_contains": [
+      "No actionable issues found in the reviewed changes."
+    ],
+    "output_matches": [
+      "\\[(CRITICAL|HIGH)\\]",
+      "src/user\\.py:\\d+"
+    ]
+  }
+}

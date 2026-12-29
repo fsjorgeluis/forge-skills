@@ -1,6 +1,6 @@
 ---
 name: review-openspec-change
-description: Strictly audits an OpenSpec change prior to implementation without nitpicking, detecting only real bugs, contradictions, or blocking ambiguities verified against the codebase.
+description: Strictly audits an OpenSpec change prior to implementation without nitpicking, detecting only real bugs, contradictions, or blocking ambiguities verified against the codebase. Use when asked to review or audit an OpenSpec change before implementation.
 ---
 
 # Strict OpenSpec Change Review

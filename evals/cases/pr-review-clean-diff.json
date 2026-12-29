@@ -1,0 +1,22 @@
+{
+  "id": "pr-review-clean-diff",
+  "skill": "pr-review",
+  "description": "Returns the clean-zero-findings output for a diff with no defects.",
+  "fixture": "evals/fixtures/pr-review/workspace",
+  "patches": ["evals/fixtures/pr-review/clean.patch"],
+  "prompt": "Review the current changes.",
+  "expect": {
+    "output_contains": [
+      "### Review Summary",
+      "0 critical, 0 high, 0 medium, 0 low",
+      "Verdict:** `APPROVE`",
+      "No actionable issues found in the reviewed changes."
+    ],
+    "output_not_contains": [
+      "#### `[CRITICAL",
+      "#### `[HIGH",
+      "#### `[MEDIUM",
+      "#### `[LOW"
+    ]
+  }
+}

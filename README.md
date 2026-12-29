@@ -159,6 +159,18 @@ Restart your agent session if it does not pick up the skill automatically.
 - **Update:** run the same install command again; it overwrites the existing `SKILL.md`.
 - **Remove:** delete the skill folder (for example `~/.claude/skills/pr-writer/`) and restart your agent.
 
+## Validate skills
+
+Run the repository checks locally:
+
+```bash
+python3 scripts/validate_skills.py
+python3 scripts/run_skill_evals.py --validate-only
+python3 -m unittest discover -s tests -v
+```
+
+Functional evals against an agent are documented in [`evals/README.md`](evals/README.md).
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTOR.md](CONTRIBUTOR.md) for the skill format, local testing steps, and the pull request checklist.

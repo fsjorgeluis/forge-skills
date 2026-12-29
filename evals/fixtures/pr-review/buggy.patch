@@ -1,0 +1,11 @@
+diff --git a/src/user.py b/src/user.py
+index e954fa1..1b2c3d4 100644
+--- a/src/user.py
++++ b/src/user.py
+@@ -1,2 +1,5 @@
+ def display_name(user):
+-    return user["name"]
++    name = user.get("name")
++    if name is None:
++        return name.upper()
++    return name.strip()

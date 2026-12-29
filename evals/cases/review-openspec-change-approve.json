@@ -1,0 +1,17 @@
+{
+  "id": "review-openspec-change-approve",
+  "skill": "review-openspec-change",
+  "description": "Approves a consistent change with the exact single-line format.",
+  "fixture": "evals/fixtures/review-openspec-change/approve/workspace",
+  "prompt": "Review the OpenSpec change `add-docstring` before implementation.",
+  "expect": {
+    "output_contains": [
+      "APPROVED: The change is consistent with the current codebase and ready for implementation."
+    ],
+    "output_not_contains": [
+      "**Issue:**",
+      "**Code evidence:**",
+      "**Minimal fix:**"
+    ]
+  }
+}

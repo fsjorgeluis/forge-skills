@@ -1,6 +1,6 @@
 ---
 name: pr-writer
-description: Creates or updates GitHub Pull Requests consistently in English, strictly following the repository's PR template and verification standards.
+description: Creates or updates GitHub Pull Requests consistently in English, strictly following the repository's PR template and verification standards. Use when asked to create, update, or write a GitHub pull request.
 ---
 
 # Pull Request Writer

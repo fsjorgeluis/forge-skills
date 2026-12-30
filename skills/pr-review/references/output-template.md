@@ -1,6 +1,6 @@
 # PR Review Output Template
 
-Always write ALL output in **English**. Follow this exact structure without adding conversational intros, outro summaries, or flattery.
+Follow this exact structure without adding conversational intros, outro summaries, or flattery.
 
 ### Review Summary
 - **Scope:** `<PR # / URL / branch diff / commit SHA / working tree>`
@@ -10,6 +10,7 @@ Always write ALL output in **English**. Follow this exact structure without addi
 - **Verdict:** `APPROVE` | `APPROVE WITH COMMENTS` | `REQUEST CHANGES`
 
 ### Findings
+<!-- In PR mode with 1+ findings, omit this section from the GitHub review body and post each finding as an inline comment instead. -->
 <!-- If there are zero findings, omit all finding blocks and output exactly: -->
 <!-- No actionable issues found in the reviewed changes. -->
 

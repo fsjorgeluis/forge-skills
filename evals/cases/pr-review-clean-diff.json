@@ -8,6 +8,7 @@
   "expect": {
     "output_contains": [
       "### Review Summary",
+      "**Commit:**",
       "0 critical, 0 high, 0 medium, 0 low",
       "Verdict:** `APPROVE`",
       "No actionable issues found in the reviewed changes."

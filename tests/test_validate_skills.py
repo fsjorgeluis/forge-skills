@@ -64,12 +64,30 @@ class ValidateSkillsTests(unittest.TestCase):
         )
         self.assertTrue(any("must state when to trigger" in error for error in self.errors()))
 
-    def test_extra_files_are_rejected(self):
-        (self.skill_dir / "references").mkdir()
-        (self.skill_dir / "references" / "guide.md").write_text("guide\n", encoding="utf-8")
-        self.assertTrue(any("extra files are not allowed" in error for error in self.errors()))
+    def test_bundled_reference_files_are_allowed(self):
+        references = self.skill_dir / "references"
+        references.mkdir()
+        (references / "guide.md").write_text("guide\n", encoding="utf-8")
+        body = (
+            VALID_SKILL
+            + "\nSee `references/guide.md` and [guide](references/guide.md).\n"
+        )
+        self.write_skill(body)
+        self.assertEqual(self.errors(), [])
 
-    def test_placeholders_and_external_references_are_rejected(self):
+    def test_bundled_file_outside_allowed_dirs_is_rejected(self):
+        (self.skill_dir / "guide.md").write_text("guide\n", encoding="utf-8")
+        self.assertTrue(
+            any("bundled file must live under" in error for error in self.errors())
+        )
+
+    def test_missing_bundled_reference_is_rejected(self):
+        self.write_skill(VALID_SKILL + "\nSee `references/missing.md`.\n")
+        self.assertTrue(
+            any("bundled file does not exist" in error for error in self.errors())
+        )
+
+    def test_placeholders_and_broken_references_are_rejected(self):
         body = (
             VALID_SKILL
             + "\nTODO: finish this.\nSee references/guide.md and [guide](guide.md).\n"
@@ -77,8 +95,23 @@ class ValidateSkillsTests(unittest.TestCase):
         self.write_skill(body)
         errors = self.errors()
         self.assertTrue(any("placeholder" in error for error in errors))
-        self.assertTrue(any("references/" in error for error in errors))
-        self.assertTrue(any("relative Markdown link" in error for error in errors))
+        self.assertTrue(any("bundled file does not exist" in error for error in errors))
+        self.assertTrue(any("relative Markdown link is broken" in error for error in errors))
+
+    def test_relative_link_cannot_escape_skill_folder(self):
+        self.write_skill(VALID_SKILL + "\nSee [readme](../../README.md).\n")
+        self.assertTrue(
+            any("escapes skill folder" in error for error in self.errors())
+        )
+
+    def test_bundled_file_is_checked_for_secrets_and_placeholders(self):
+        references = self.skill_dir / "references"
+        references.mkdir()
+        (references / "guide.md").write_text("TODO finish\n", encoding="utf-8")
+        self.write_skill(VALID_SKILL + "\nSee `references/guide.md`.\n")
+        self.assertTrue(
+            any("unresolved placeholder" in error for error in self.errors())
+        )
 
     def test_unbalanced_code_fence_is_rejected(self):
         self.write_skill(VALID_SKILL + "\n```bash\necho hi\n")

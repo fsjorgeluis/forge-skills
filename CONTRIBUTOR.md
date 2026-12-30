@@ -10,7 +10,7 @@ Thanks for your interest in improving `forge-skills`. This guide explains how to
 
 ## Ground rules
 
-- Keep each skill self-contained in `skills/<skill-name>/SKILL.md` so users can install it by downloading a single file.
+- Keep each skill self-contained in `skills/<skill-name>/` so users can install it with the `skills` CLI or by copying the folder. Prefer a single `SKILL.md`; put optional bundled resources under `references/`, `scripts/`, or `assets/`.
 - Write skills, documentation, commit messages, and pull request text in English.
 - Keep pull requests focused. Prefer one skill per pull request.
 - Update the skills table in `README.md` and add an entry under `## [Unreleased]` in `CHANGELOG.md` when adding or changing a skill's behavior.
@@ -36,7 +36,7 @@ Requirements:
 - `name` must be lowercase, use hyphens for word separation, and exactly match the folder name.
 - `description` must state both what the skill does and when it should be triggered, using a clear trigger phrase such as `Use when ...`.
 - The body should define a clear goal, workflow or decision rules, expected output format, and scope boundaries to avoid unnecessary work or looping.
-- The skill must work without extra files or external dependencies.
+- The skill must work with its own folder only (no external dependencies). Bundled files are allowed under `references/`, `scripts/`, or `assets/`, and every path mentioned in `SKILL.md` must exist inside the skill folder.
 
 ## Validate locally
 
@@ -48,7 +48,7 @@ python3 scripts/run_skill_evals.py --validate-only
 python3 -m unittest discover -s tests -v
 ```
 
-The validator checks folder/name matching, description trigger phrases, self-contained single-file layout, placeholders, local links, code fences, machine paths, secrets, and README/CHANGELOG references.
+The validator checks folder/name matching, description trigger phrases, bundled files and the paths that reference them, placeholders, local links, code fences, machine paths, secrets, and README/CHANGELOG references.
 
 ## Test locally
 
@@ -56,10 +56,10 @@ The validator checks folder/name matching, description trigger phrases, self-con
 
    ```bash
    mkdir -p ~/.claude/skills/my-skill
-   cp skills/my-skill/SKILL.md ~/.claude/skills/my-skill/SKILL.md
+   cp -R skills/my-skill/. ~/.claude/skills/my-skill/
    ```
 
-   For OpenCode (global), use `~/.config/opencode/skills/my-skill/SKILL.md`. Project-local locations are listed in `README.md`.
+   For OpenCode (global), use `~/.config/opencode/skills/my-skill/`. Project-local locations are listed in `README.md`.
 
 2. Restart or reload your agent session.
 3. Run at least one realistic prompt that should trigger the skill and verify that it follows the expected workflow, output format, and scope boundaries. When adding a skill or changing its behavior, add or update a functional eval case under `evals/cases/` and run it:
@@ -73,7 +73,8 @@ The validator checks folder/name matching, description trigger phrases, self-con
 ## Pull request checklist
 
 - [ ] The skill is at `skills/<skill-name>/SKILL.md` and its `name` matches the folder.
-- [ ] The skill is self-contained and works via single-file installation.
+- [ ] The skill folder is self-contained, any bundled files are under `references/`, `scripts/`, or `assets/`, and every referenced path exists.
+- [ ] If the skill bundles files, the README documents how to install them manually.
 - [ ] `python3 scripts/validate_skills.py` and the unit tests pass.
 - [ ] Local validation and a realistic skill run (or eval case) were performed.
 - [ ] `README.md` and `CHANGELOG.md` are updated when needed.

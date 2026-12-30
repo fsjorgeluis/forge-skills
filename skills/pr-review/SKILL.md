@@ -23,10 +23,12 @@ Based on the provided input (`$ARGUMENTS`):
    - `git diff`
    - `git diff --cached`
    - `git status --short`
+   - `git rev-parse --short HEAD` (for the `Commit` field)
 2. **Commit SHA:** `git show <SHA>`
-3. **Branch name:** `git diff <branch>...HEAD`
+3. **Branch name:** `git diff <branch>...HEAD` and `git rev-parse --short HEAD`
 4. **PR URL or number:**
    - `gh pr view <PR_URL_OR_NUMBER>`
+   - `gh pr view <PR_URL_OR_NUMBER> --json headRefOid --jq .headRefOid` (save the commit SHA)
    - `gh pr diff <PR_URL_OR_NUMBER>`
 
 ## 3. Gather Context (Before Judging)
@@ -68,22 +70,19 @@ Use **only** these four exact tags:
 
 ## 7. Output Format
 
-Always output strictly in **English** using this exact structure, without adding conversational intros, outro summaries, or flattery.
+Always output strictly in **English** following the exact template in `references/output-template.md`.
 
-```markdown
-### Review Summary
-- **Scope:** `<PR # / URL / branch diff / commit SHA / working tree>`
-- **Files reviewed:** `<count>`
-- **Findings:** `<N critical, N high, N medium, N low>`
-- **Verdict:** `APPROVE` | `APPROVE WITH COMMENTS` | `REQUEST CHANGES`
+## 8. Publish to GitHub (PR Mode Only)
 
-### Findings
-<!-- If there are zero findings, omit all finding blocks and output exactly: -->
-<!-- No actionable issues found in the reviewed changes. -->
+When the target is a GitHub PR (URL or number), post the exact rendered report from `references/output-template.md` as a PR review comment using `gh`—including when there are **0 findings**:
 
-#### `[CRITICAL | HIGH | MEDIUM | LOW]` Short imperative title
-- **Location:** `path/to/file.ext:LINE`
-- **Issue:** Clear, factual explanation of what is wrong and why it fails.
-- **Trigger:** Exact input, state, or environment required to reproduce the issue.
-- **Suggested fix:** Concise code snippet or concrete action to resolve it.
+```bash
+gh pr review <PR_URL_OR_NUMBER> --comment --body "$(cat <<'EOF'
+<EXACT_REVIEW_REPORT_IN_ENGLISH>
+EOF
+)"
 ```
+
+- Always include the reviewed commit SHA (`headRefOid`) in `Review Summary` so it is clear which snapshot was reviewed.
+- Do **not** use `--approve` unless explicitly instructed and running under a separate reviewer account.
+- Skip publishing when reviewing local uncommitted changes, a single commit, or a branch diff.

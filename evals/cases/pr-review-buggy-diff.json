@@ -8,6 +8,7 @@
   "expect": {
     "output_contains": [
       "### Review Summary",
+      "**Commit:**",
       "### Findings",
       "Verdict:** `REQUEST CHANGES`"
     ],

@@ -35,7 +35,7 @@ python3 scripts/run_skill_evals.py \
   --output-dir /tmp/skill-eval-output
 ```
 
-Each run creates a temporary workspace, initializes a baseline Git commit, applies fixture patches, installs only the skill's `SKILL.md` under `.opencode/skills/<name>/` and `.claude/skills/<name>/`, and prepends the fixture's `bin/` directory to `PATH` so mocked tools such as `gh` are used.
+Each run creates a temporary workspace, initializes a baseline Git commit, applies fixture patches, installs the skill folder (including bundled files such as `references/`) under `.opencode/skills/<name>/` and `.claude/skills/<name>/`, and prepends the fixture's `bin/` directory to `PATH` so mocked tools such as `gh` are used.
 
 ## Assertion keys
 

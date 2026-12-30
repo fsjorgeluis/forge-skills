@@ -12,9 +12,13 @@ NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 TRIGGER_RE = re.compile(r"\b(?:use when|use this (?:skill )?when|trigger(?:ed)? when)\b", re.I)
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|FIXME|TBD|PLACEHOLDER)\b")
 LOCAL_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+BUNDLED_REF_RE = re.compile(
+    r"(?<![\w/])((?:references|scripts|assets)/[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9._-]+)*)"
+)
 MACHINE_PATH_RE = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\)")
 SECRET_RE = re.compile(r"(?:ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})")
 ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "compatibility"}
+BUNDLED_DIRS = {"references", "scripts", "assets"}
 MAX_LINES = 500
 
 
@@ -65,22 +69,52 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str, list[str]]:
     return fields, body, errors
 
 
+def validate_bundled_file(path: Path, skill_dir: Path) -> list[str]:
+    relative = path.relative_to(skill_dir).as_posix()
+    label = f"skills/{skill_dir.name}/{relative}"
+    errors: list[str] = []
+
+    if path.is_symlink():
+        errors.append(f"{label}: symlinks are not allowed in skill folders")
+        return errors
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return errors
+
+    placeholder = PLACEHOLDER_RE.search(text)
+    if placeholder:
+        errors.append(f"{label}: unresolved placeholder '{placeholder.group(0)}'")
+    machine_path = MACHINE_PATH_RE.search(text)
+    if machine_path:
+        errors.append(f"{label}: machine-specific path found: {machine_path.group(0)}")
+    secret = SECRET_RE.search(text)
+    if secret:
+        errors.append(f"{label}: possible secret or token found in bundled file")
+    return errors
+
+
 def validate_skill(skill_dir: Path, root: Path) -> tuple[list[str], list[str]]:
     label = f"skills/{skill_dir.name}/SKILL.md"
     errors: list[str] = []
     warnings: list[str] = []
 
-    files = sorted(p for p in skill_dir.rglob("*") if p.is_file())
-    expected = [skill_dir / "SKILL.md"]
-    if files != expected:
-        extras = [str(p.relative_to(root)) for p in files if p != skill_dir / "SKILL.md"]
-        if extras:
-            errors.append(f"{label}: extra files are not allowed: {', '.join(extras)}")
-
     skill_file = skill_dir / "SKILL.md"
     if not skill_file.is_file():
         errors.append(f"{label}: SKILL.md is missing")
         return errors, warnings
+
+    for path in sorted(p for p in skill_dir.rglob("*") if p.is_file() or p.is_symlink()):
+        if path == skill_file:
+            continue
+        relative = path.relative_to(skill_dir)
+        if len(relative.parts) < 2 or relative.parts[0] not in BUNDLED_DIRS:
+            errors.append(
+                f"{label}: bundled file must live under references/, scripts/, or assets/: "
+                f"{relative.as_posix()}"
+            )
+            continue
+        errors.extend(validate_bundled_file(path, skill_dir))
 
     text = skill_file.read_text(encoding="utf-8")
     fields, body, frontmatter_errors = parse_frontmatter(text)
@@ -125,12 +159,26 @@ def validate_skill(skill_dir: Path, root: Path) -> tuple[list[str], list[str]]:
         placeholder = PLACEHOLDER_RE.search(body)
         if placeholder:
             errors.append(f"{label}: unresolved placeholder '{placeholder.group(0)}' in body")
+        skill_root = skill_dir.resolve()
         for target in LOCAL_LINK_RE.findall(body):
             target = target.strip()
-            if target and not re.match(r"^(?:https?://|mailto:|#)", target):
-                errors.append(f"{label}: relative Markdown link is not allowed: {target}")
-        if "references/" in body:
-            errors.append(f"{label}: skill must not reference extra files under 'references/'")
+            if not target or re.match(r"^(?:https?://|mailto:|#)", target):
+                continue
+            path_part = re.split(r"[?#]", target, maxsplit=1)[0]
+            if not path_part:
+                continue
+            if path_part.startswith(("/", "\\")) or "\\" in path_part:
+                errors.append(f"{label}: relative Markdown link is invalid: {target}")
+                continue
+            resolved = (skill_dir / path_part).resolve()
+            if not resolved.is_relative_to(skill_root):
+                errors.append(f"{label}: relative Markdown link escapes skill folder: {target}")
+            elif not resolved.is_file():
+                errors.append(f"{label}: relative Markdown link is broken: {target}")
+        for bundled_ref in BUNDLED_REF_RE.findall(body):
+            bundled_ref = bundled_ref.rstrip(".,;:)")
+            if not (skill_dir / bundled_ref).is_file():
+                errors.append(f"{label}: bundled file does not exist: {bundled_ref}")
         machine_path = MACHINE_PATH_RE.search(body)
         if machine_path:
             errors.append(f"{label}: machine-specific path found: {machine_path.group(0)}")

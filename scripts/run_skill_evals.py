@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run functional eval cases for skills against a configurable agent command.
 
-Each case creates an isolated Git fixture workspace, installs only the skill's
-SKILL.md file, runs the agent command, and checks deterministic assertions on
-the agent output and workspace files.
+Each case creates an isolated Git fixture workspace, installs the skill's
+folder (including bundled files such as references/), runs the agent command,
+and checks deterministic assertions on the agent output and workspace files.
 """
 
 from __future__ import annotations
@@ -187,14 +187,14 @@ def prepare_workspace(case: EvalCase, root: Path, workspace: Path) -> None:
     for patch in case.patches:
         run_git(workspace, ["apply", "--whitespace=nowarn", str(root / patch)])
 
-    skill_source = root / "skills" / case.skill / "SKILL.md"
+    skill_source = root / "skills" / case.skill
     for relative in (
-        Path(".opencode") / "skills" / case.skill / "SKILL.md",
-        Path(".claude") / "skills" / case.skill / "SKILL.md",
+        Path(".opencode") / "skills" / case.skill,
+        Path(".claude") / "skills" / case.skill,
     ):
         destination = workspace / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(skill_source, destination)
+        shutil.copytree(skill_source, destination, dirs_exist_ok=True)
 
     exclude_file = workspace / ".git" / "info" / "exclude"
     exclude_file.parent.mkdir(parents=True, exist_ok=True)

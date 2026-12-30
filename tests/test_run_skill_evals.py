@@ -26,6 +26,8 @@ class RunSkillEvalsTests(unittest.TestCase):
         skill_dir = self.root / "skills" / "demo-skill"
         skill_dir.mkdir(parents=True)
         (skill_dir / "SKILL.md").write_text("---\nname: demo-skill\n---\n", encoding="utf-8")
+        (skill_dir / "references").mkdir()
+        (skill_dir / "references" / "guide.md").write_text("guide\n", encoding="utf-8")
         fixture = self.root / "evals" / "fixtures" / "demo"
         (fixture / "src").mkdir(parents=True)
         (fixture / "src" / "value.txt").write_text("before\n", encoding="utf-8")
@@ -78,6 +80,8 @@ class RunSkillEvalsTests(unittest.TestCase):
             "import pathlib, subprocess, sys\n"
             "assert pathlib.Path('.opencode/skills/demo-skill/SKILL.md').is_file()\n"
             "assert pathlib.Path('.claude/skills/demo-skill/SKILL.md').is_file()\n"
+            "assert pathlib.Path('.opencode/skills/demo-skill/references/guide.md').is_file()\n"
+            "assert pathlib.Path('.claude/skills/demo-skill/references/guide.md').is_file()\n"
             "assert pathlib.Path('src/value.txt').read_text() == 'after\\n'\n"
             "status = subprocess.check_output(['git', 'status', '--short']).decode()\n"
             "assert '.opencode' not in status and '.claude' not in status, status\n"

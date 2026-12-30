@@ -22,3 +22,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - Clarified trigger conditions in the `pr-writer` and `review-openspec-change` descriptions and documented validation commands in `README.md` and `CONTRIBUTOR.md`.
+- Synced `pr-review` with the version in the Forge repository: records the reviewed commit SHA, publishes reports as a PR review comment in PR mode, and moves the output format into the bundled `references/output-template.md`.
+- Updated `scripts/validate_skills.py`, `scripts/run_skill_evals.py`, and the documentation to support bundled skill files (such as `references/output-template.md`) and verify that referenced paths exist and stay inside the skill folder.
+- Documented manual installation of bundled reference files and confirmed `npx skills add` installs the complete skill folder.

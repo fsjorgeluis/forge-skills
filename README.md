@@ -2,14 +2,14 @@
 
 A small collection of reusable skills for AI coding agents that support the Agent Skills format (`SKILL.md` with `name` and `description` frontmatter), such as [Claude Code](https://claude.com/claude-code) and [OpenCode](https://opencode.ai).
 
-Each skill is a single self-contained `SKILL.md` file, so you can install only the skills you need — no need to clone the whole repository.
+Most skills are a single self-contained `SKILL.md` file; `pr-review` also bundles a reference file under `references/`. You can install only the skills you need — no need to clone the whole repository.
 
 ## Available skills
 
 | Skill | What it does |
 | --- | --- |
 | [`pr-address-feedback`](skills/pr-address-feedback/SKILL.md) | Evaluates unresolved inline review comments on a GitHub pull request, applies valid fixes, replies in each review thread in English, and resolves completed threads. |
-| [`pr-review`](skills/pr-review/SKILL.md) | Reviews code changes in PRs, branches, commits, or uncommitted diffs to report concrete bugs and behavioral risks in English with fixed severity levels. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Reviews code changes in PRs, branches, commits, or uncommitted diffs to report concrete bugs and behavioral risks in English with fixed severity levels; bundles `references/output-template.md`. |
 | [`pr-writer`](skills/pr-writer/SKILL.md) | Creates or updates GitHub Pull Requests in English, following the repository's PR template, using only existing labels and only ticking verification items that were actually run. |
 | [`review-openspec-change`](skills/review-openspec-change/SKILL.md) | Audits an OpenSpec change before implementation and reports only verified blockers with code evidence, or approves it with a single line. |
 
@@ -52,6 +52,8 @@ npx skills add fsjorgeluis/forge-skills --skill pr-writer -a claude-code
 - Replace `claude-code` with `opencode`, `codex`, `cursor`, or another supported agent; omit `-a` to choose interactively.
 - Add `-g` for a global, user-wide install and `-y` to skip confirmation prompts.
 - Use `--all` to install all skills for all agents.
+- The CLI installs the skill's full folder, including bundled files such as `pr-review`'s `references/output-template.md`.
+- Current `skills` CLI versions store project skills in the universal `.agents/skills/<skill-name>/` folder and copy or symlink them for the selected agent(s). The table below lists direct manual locations.
 
 Run a skill without installing it:
 
@@ -71,7 +73,7 @@ Project installs are tracked in `skills-lock.json` so you can restore or update 
 
 ## Install a single skill without the CLI
 
-If you prefer not to use the `skills` CLI, download only the `SKILL.md` file you need with `curl`.
+If you prefer not to use the `skills` CLI, download the `SKILL.md` file you need with `curl`. Skills that bundle extra files (currently `pr-review`) also need those files; see [Skills with bundled references](#skills-with-bundled-references).
 
 ### OpenCode (global)
 
@@ -119,6 +121,20 @@ curl --create-dirs -fsSL -o "$HOME/.claude/skills/$SKILL/SKILL.md" \
 
 For OpenCode, replace `$HOME/.claude` with `$HOME/.config/opencode`.
 
+### Skills with bundled references
+
+`pr-review` also ships `references/output-template.md`. The `skills` CLI copies the whole folder automatically. If you install manually, download both files; for Claude Code (global):
+
+```bash
+mkdir -p ~/.claude/skills/pr-review/references
+curl -fsSL -o ~/.claude/skills/pr-review/SKILL.md \
+  https://raw.githubusercontent.com/fsjorgeluis/forge-skills/main/skills/pr-review/SKILL.md
+curl -fsSL -o ~/.claude/skills/pr-review/references/output-template.md \
+  https://raw.githubusercontent.com/fsjorgeluis/forge-skills/main/skills/pr-review/references/output-template.md
+```
+
+For OpenCode, replace `~/.claude` with `~/.config/opencode`.
+
 ### Windows (PowerShell)
 
 ```powershell
@@ -134,6 +150,7 @@ For OpenCode, use `$HOME\.config\opencode\skills\$skill` instead.
 
 1. Open the skill's `SKILL.md` in this repository (or open its raw URL).
 2. Save it as `SKILL.md` inside `<skills-folder>/<skill-name>/`, using the location table above.
+3. If the skill has bundled files under `references/`, save them inside `<skills-folder>/<skill-name>/references/` preserving the same relative paths.
 
 ## Verify the installation
 
@@ -152,11 +169,17 @@ description: Creates or updates GitHub Pull Requests consistently in English, ..
 ---
 ```
 
+For `pr-review`, also confirm the bundled template exists:
+
+```bash
+ls ~/.claude/skills/pr-review/references/output-template.md
+```
+
 Restart your agent session if it does not pick up the skill automatically.
 
 ## Update or remove a skill
 
-- **Update:** run the same install command again; it overwrites the existing `SKILL.md`.
+- **Update:** run the same install command again; it overwrites the existing skill files. For manual installs, download bundled files again too.
 - **Remove:** delete the skill folder (for example `~/.claude/skills/pr-writer/`) and restart your agent.
 
 ## Validate skills

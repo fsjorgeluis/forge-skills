@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - `README.md` with per-skill installation instructions, including the `skills` CLI (`npx skills add`), raw GitHub download commands for OpenCode and Claude Code, and verification/update guidance.
 - `CONTRIBUTOR.md` with skill format requirements, local testing steps, and the pull request checklist.
 - `CHANGELOG.md` to track notable project changes.
+- `.github/pull_request_template.md` adapted from the Forge repository template, with `Summary`, `Design notes`, `How to test`, and `Verification` sections using the repository's validation commands.
 
 ### Changed
 

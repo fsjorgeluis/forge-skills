@@ -14,6 +14,7 @@ Evaluate and resolve unresolved inline review comments on the target pull reques
 - **Reply in-thread only:** Always reply directly inside the original inline review thread. Never post a top-level PR comment as a substitute for a thread reply.
 - **Resolve conditionally:** Mark a thread as resolved ONLY after the fix is actually applied and verified (or after a clear technical explanation when declining, if no further decision is needed). Never resolve threads marked as `NEEDS CLARIFICATION`.
 - **Minimal diff:** Only modify code strictly necessary to address the valid feedback. Do not refactor unrelated code.
+- **Push before replying:** Any `APPLY` fix MUST be committed on the PR head branch and pushed to the PR before replying to or resolving its thread. Commit only the scoped fix and never include unrelated working-tree changes. If commit or push fails, leave the thread open and do not reply.
 
 ## 2. Resolve Target PR
 
@@ -68,12 +69,13 @@ For each unresolved thread:
 ### For `APPLY`
 1. Make the minimal code change required.
 2. Run relevant checks/tests/build if available for the modified area (e.g., `pnpm test`, `pnpm typecheck`, `pnpm lint`).
-3. Reply directly to the inline thread (using `databaseId` of the first comment in the thread) confirming what changed:
+3. Commit only the scoped fix on the PR head branch and push it to the PR remote; exclude unrelated working-tree changes. If commit/push fails, leave the thread open and stop.
+4. Reply directly to the inline thread (using `databaseId` of the first comment in the thread) confirming what changed:
    ```bash
    gh api repos/<OWNER>/<REPO>/pulls/<PR_NUMBER>/comments/<COMMENT_ID>/replies \
      -f body="Fixed by <concise explanation of change>."
    ```
-4. Resolve the thread using its GraphQL `id` (`threadId`):
+5. Resolve the thread using its GraphQL `id` (`threadId`):
    ```bash
    gh api graphql -f query='
      mutation($threadId: ID!) {
@@ -100,7 +102,7 @@ For each unresolved thread:
 
 ## 6. Final Summary Output
 
-Do NOT commit or push automatically unless the user explicitly asked for it. Always end with this exact summary in **English**:
+Commit and push only the scoped `APPLY` fixes to the PR head branch as required above; never commit or push unrelated working-tree changes or force-push unless explicitly requested. Always end with this exact summary in **English**:
 
 ### Feedback Summary
 - **PR:** `<#PR_NUMBER>`

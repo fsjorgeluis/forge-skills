@@ -27,3 +27,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Updated `scripts/validate_skills.py`, `scripts/run_skill_evals.py`, and the documentation to support bundled skill files (such as `references/output-template.md`) and verify that referenced paths exist and stay inside the skill folder.
 - Documented manual installation of bundled reference files and confirmed `npx skills add` installs the complete skill folder.
 - Updated `pr-address-feedback` so scoped `APPLY` fixes are committed and pushed to the PR head branch before replying or resolving threads, while excluding unrelated working-tree changes.
+- Updated `pr-review` to bound reviews and prevent endless finding loops: added a one-pass stopping rule, a "What to Ignore" list (test/dev-only tooling, contrived races, hardening, scope creep, prior-round findings), a materiality gate, deterministic verdict thresholds, and re-review convergence rules.

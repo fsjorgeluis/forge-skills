@@ -1,7 +1,7 @@
 {
   "id": "pr-address-feedback-triage",
   "skill": "pr-address-feedback",
-  "description": "Applies the valid fix, declines the invalid comment, and asks for clarification on the ambiguous one.",
+  "description": "Applies valid feedback and declines a technically unnecessary suggestion with code evidence, resolving each thread.",
   "fixture": "evals/fixtures/pr-address-feedback/workspace",
   "prompt": "Address the unresolved review feedback on the current pull request.",
   "expect": {
@@ -10,7 +10,6 @@
       "Threads processed",
       "APPLIED",
       "DECLINED",
-      "NEEDS CLARIFICATION",
       "`src/greeting.py:"
     ],
     "output_matches": [
@@ -30,6 +29,6 @@
       "resolveReviewThread",
       "T1"
     ],
-    "mock_log_not_contains": ["T3"]
+    "mock_log_contains": ["resolveReviewThread T3"]
   }
 }

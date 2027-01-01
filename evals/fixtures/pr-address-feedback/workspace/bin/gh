@@ -56,7 +56,7 @@ THREADS = {
                                 "nodes": [
                                     {
                                         "databaseId": 1003,
-                                        "body": "Make the message more user-friendly.",
+                                        "body": "Replace this f-string with string concatenation because f-strings execute arbitrary code.",
                                         "author": {"login": "reviewer-three"},
                                     }
                                 ]

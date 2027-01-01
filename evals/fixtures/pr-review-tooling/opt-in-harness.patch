@@ -1,0 +1,31 @@
+diff --git a/scripts/local_clipboard_check.py b/scripts/local_clipboard_check.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/local_clipboard_check.py
+@@ -0,0 +1,24 @@
++"""Opt-in local E2E check (not imported or run by production code)."""
++import subprocess
++import sys
++
++
++def snapshot_clipboard():
++    return subprocess.run(["pbpaste"], capture_output=True, text=True).stdout
++
++
++def restore_clipboard(value):
++    subprocess.run(["pbcopy"], input=value, text=True)
++
++
++def main():
++    if "--e2e" not in sys.argv:
++        return 0
++    original = snapshot_clipboard()
++    try:
++        subprocess.run(["true"], check=True)
++    finally:
++        restore_clipboard(original)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

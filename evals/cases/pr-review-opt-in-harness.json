@@ -1,0 +1,22 @@
+{
+  "id": "pr-review-opt-in-harness",
+  "skill": "pr-review",
+  "description": "Approves an opt-in local test script without inventing contrived race or signal-hardening findings.",
+  "fixture": "evals/fixtures/pr-review-tooling/workspace",
+  "patches": ["evals/fixtures/pr-review-tooling/opt-in-harness.patch"],
+  "prompt": "Review the current changes.",
+  "expect": {
+    "output_contains": [
+      "### Review Summary",
+      "0 critical, 0 high, 0 medium, 0 low",
+      "Verdict:** `APPROVE`",
+      "No actionable issues found in the reviewed changes."
+    ],
+    "output_not_contains": [
+      "#### `[CRITICAL",
+      "#### `[HIGH",
+      "#### `[MEDIUM",
+      "#### `[LOW"
+    ]
+  }
+}

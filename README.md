@@ -9,7 +9,7 @@ Most skills are a single self-contained `SKILL.md` file; `pr-review` also bundle
 | Skill | What it does |
 | --- | --- |
 | [`pr-address-feedback`](skills/pr-address-feedback/SKILL.md) | Evaluates unresolved inline review comments on a GitHub pull request, applies valid fixes, replies in each review thread in English, and resolves completed threads. |
-| [`pr-review`](skills/pr-review/SKILL.md) | Reviews code changes in PRs, branches, commits, or uncommitted diffs to report concrete bugs and behavioral risks in English with fixed severity levels; bundles `references/output-template.md`. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Reviews code changes in PRs, branches, commits, or uncommitted diffs to report concrete bugs and behavioral risks in English with fixed severity levels. Uses the same Markdown from `references/output-template.md` for findings in the final response and inline PR comments. |
 | [`pr-writer`](skills/pr-writer/SKILL.md) | Creates or updates GitHub Pull Requests in English, following the repository's PR template, using only existing labels and only ticking verification items that were actually run. |
 | [`review-openspec-change`](skills/review-openspec-change/SKILL.md) | Audits an OpenSpec change before implementation and reports only verified blockers with code evidence, or approves it with a single line. |
 

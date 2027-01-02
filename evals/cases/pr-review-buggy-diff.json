@@ -10,6 +10,10 @@
       "### Review Summary",
       "**Commit:**",
       "### Findings",
+      "- **Location:**",
+      "- **Issue:**",
+      "- **Trigger:**",
+      "- **Suggested fix:**",
       "Verdict:** `REQUEST CHANGES`"
     ],
     "output_not_contains": [

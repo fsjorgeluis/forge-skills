@@ -10,7 +10,7 @@ Follow this exact structure without adding conversational intros, outro summarie
 - **Verdict:** `APPROVE` | `APPROVE WITH COMMENTS` | `REQUEST CHANGES`
 
 ### Findings
-<!-- In PR mode with 1+ findings, omit this section from the GitHub review body and post each finding as an inline comment instead. -->
+<!-- In PR mode with 1+ findings, omit this section from the GitHub review body and reuse each new finding block verbatim as an inline comment, including the heading and all four bullets. Keep the full Findings section in the final response. -->
 <!-- If there are zero findings, omit all finding blocks and output exactly: -->
 <!-- No actionable issues found in the reviewed changes. -->
 
